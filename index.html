@@ -1,100 +1,56 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>MindEase Interactive — AI Wellness</title>
-
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MindEase 3.0 — Interactive AI Wellness</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <style>
   :root{
-    --bg1: #A8E6CF; /* calming green */
-    --bg2: #81D4FA; /* light blue */
-    --accent: #1B877A;
-    --card: #ffffff;
-    --muted:#556;
+    --bg1:#A8E6CF; --bg2:#81D4FA; --accent:#1B877A; --card:#fff;
   }
   *{box-sizing:border-box}
   body{
-    margin:0; font-family:'Nunito',sans-serif;
-    background: linear-gradient(180deg,var(--bg1),var(--bg2));
-    min-height:100vh; color:#123;
-    -webkit-font-smoothing:antialiased;
+    margin:0;font-family:'Nunito',sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:#123;min-height:100vh;
   }
-
-  header{
-    padding:18px; text-align:center; color:white; font-weight:800; font-size:1.6rem;
-    background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-    backdrop-filter: blur(4px);
-  }
-
-  .container{max-width:960px;margin:18px auto;padding:0 12px}
-
+  header{padding:18px;text-align:center;color:#fff;font-weight:800;font-size:1.5rem}
+  .container{max-width:980px;margin:16px auto;padding:0 12px}
   .tabs{display:flex;gap:8px;justify-content:center;margin:12px 0}
-  .tabs button{
-    flex:1; max-width:200px;border-radius:12px;border:0;padding:10px 12px;background:rgba(255,255,255,0.2);
-    color:white;font-weight:700;cursor:pointer;transition:all .2s;
-  }
-  .tabs button.active{background:var(--card);color:var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,0.12); transform:translateY(-4px);}
-
-  .card{
-    background:var(--card); border-radius:18px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.09); margin-bottom:14px;
-  }
-
-  /* mood */
-  .mood-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
-  .mood-btn{width:76px;height:76px;border-radius:14px;border:0;font-size:28px;background:#fff;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,0.06)}
-  .mood-btn.glow{box-shadow:0 0 30px 6px rgba(26,188,156,0.18); transform:translateY(-6px)}
-
-  #chartWrap{height:240px;margin-top:8px}
-
-  /* chat */
-  #chatBox{height:300px;overflow:auto;border-radius:12px;padding:12px;background:#fbfbff;border:1px solid rgba(0,0,0,0.04)}
-  .chat-row{margin:8px 0;display:flex;gap:8px}
+  .tabs button{flex:1;max-width:220px;border-radius:12px;border:0;padding:10px;background:rgba(255,255,255,0.2);color:white;font-weight:700;cursor:pointer}
+  .tabs button.active{background:var(--card);color:var(--accent);transform:translateY(-4px);box-shadow:0 10px 30px rgba(0,0,0,0.12)}
+  .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,0.08);margin-bottom:14px}
+  .mood-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .mood-btn{width:76px;height:76px;border-radius:14px;border:0;font-size:28px;background:#fff;cursor:pointer}
+  #chartWrap{height:220px;margin-top:12px}
+  #chatBox{height:320px;overflow:auto;border-radius:12px;padding:12px;background:#fbfbff;border:1px solid rgba(0,0,0,0.04)}
+  .chat-row{margin:8px 0;display:flex}
   .you{margin-left:auto;background:#e6f0f8;padding:10px;border-radius:10px 10px 3px 10px;max-width:78%}
   .bot{background:#f0fff4;padding:10px;border-radius:10px 10px 10px 3px;max-width:78%}
-  .typing{font-style:italic;color:var(--muted)}
-
+  .typing{font-style:italic;color:#556}
   .chat-controls{display:flex;gap:8px;margin-top:8px}
   .chat-controls input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)}
   .chat-controls button{padding:10px 14px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer}
-
-  /* interactive overlays */
-  .overlay{
-    position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:60;
-  }
-  .hidden{display:none}
-
-  /* breathing circle */
-  .breath-wrap{pointer-events:auto; display:flex;flex-direction:column;align-items:center;gap:12px}
-  .breath-circle{
-    width:180px;height:180px;border-radius:50%;background: radial-gradient(circle at 30% 30%, rgba(26,188,156,0.15), rgba(26,188,156,0.06));
-    display:flex;align-items:center;justify-content:center; font-weight:700;color:var(--accent); box-shadow:0 14px 40px rgba(26,188,156,0.06);
-    transform:scale(0.8);
-  }
-  .breath-text{font-size:18px;color:white;text-shadow:0 2px 8px rgba(0,0,0,0.25)}
-
-  /* background scene */
-  .scene{
-    position:fixed;inset:0;z-index:20;pointer-events:none;opacity:0;transition:opacity .6s; background-size:cover;background-position:center;
-  }
-  .scene.show{opacity:1;pointer-events:auto}
-
-  /* guided timer box */
-  .med-box{pointer-events:auto;background:rgba(255,255,255,0.96);padding:18px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,0.14);max-width:80%;text-align:center}
-  .med-count{font-size:48px;font-weight:800;color:var(--accent);margin:8px 0}
-
-  /* small */
-  @media (max-width:640px){ .breath-circle{width:140px;height:140px} .med-count{font-size:36px} }
+  /* overlays and activities */
+  .overlay{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;pointer-events:none}
+  .overlay.active{pointer-events:auto}
+  .breath-wrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .breath-circle{width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--accent);
+    background:radial-gradient(circle at 30% 30%, rgba(26,188,156,0.12), rgba(26,188,156,0.04));transform:scale(1)}
+  .breath-text{font-size:20px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,0.18)}
+  .calm-overlay{position:fixed;inset:0;z-index:50;background:linear-gradient(rgba(10,10,30,0.35), rgba(10,10,30,0.15));display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .5s}
+  .calm-overlay.show{opacity:1}
+  .med-box{background:rgba(255,255,255,0.98);padding:16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.12);text-align:center}
+  .med-count{font-size:48px;color:var(--accent);font-weight:800;margin:8px 0}
+  .scene{position:fixed;inset:0;z-index:15;background-size:cover;background-position:center;opacity:0;transition:opacity .6s;pointer-events:none}
+  .scene.show{opacity:1}
+  .control-btn{margin-left:8px;padding:8px 12px;border-radius:8px;border:0;background:#fff;color:var(--accent);cursor:pointer}
+  @media(max-width:640px){ .breath-circle{width:150px;height:150px}.med-count{font-size:36px} }
 </style>
 </head>
 <body>
-
-<header>MindEase — Interactive AI Wellness</header>
+<header>MindEase 3.0 — Interactive AI Wellness</header>
 <div class="container">
-
   <div class="tabs" role="tablist">
     <button class="tab-btn active" onclick="switchTab('moodTab', this)">Mood Tracker</button>
     <button class="tab-btn" onclick="switchTab('chatTab', this)">Chatbot</button>
@@ -112,8 +68,7 @@
       <button class="mood-btn" data-mood="anxious">😟</button>
       <button class="mood-btn" data-mood="tired">😴</button>
     </div>
-
-    <div id="chartWrap" class="card" style="padding:12px;">
+    <div id="chartWrap" class="card" style="padding:12px">
       <canvas id="moodChart"></canvas>
     </div>
   </section>
@@ -122,44 +77,42 @@
   <section id="chatTab" class="card" style="display:none">
     <h2>Chat with MindBot</h2>
     <div id="chatBox" aria-live="polite"></div>
-
     <div class="chat-controls">
-      <input id="userInput" placeholder="Say something (or ask a question)..." />
+      <input id="userInput" placeholder="Type (or ask a math question)..." />
       <button id="sendBtn">Send</button>
+      <button id="stopAll" class="control-btn">Stop Activities</button>
     </div>
-    <p style="margin-top:8px;color:var(--muted);font-size:0.95rem">Tip: try “Take deep breaths”, “Play relaxing music”, or ask a math question.</p>
+    <p style="margin-top:8px;color:#556;font-size:0.95rem">Try: “Take deep breaths”, “Play relaxing music”, “I’m tired”, or “Solve 12*7”.</p>
   </section>
 
   <!-- Affirmations -->
   <section id="affirmTab" class="card" style="display:none">
     <h2>Affirmations</h2>
     <div id="affirmation" style="font-weight:700;color:var(--accent)">You are enough, exactly as you are.</div>
-    <div style="margin-top:12px">
-      <button id="newAff">New Affirmation</button>
-    </div>
+    <div style="margin-top:12px"><button id="newAff">New Affirmation</button></div>
   </section>
-
 </div>
 
-<!-- Scene overlay (background image) -->
-<div id="scene" class="scene"></div>
+<!-- scene overlay (background image) -->
+<div id="scene" class="scene" aria-hidden="true"></div>
 
-<!-- Interactive overlay (breathing / med / controls) -->
-<div id="overlay" class="overlay hidden" aria-hidden="true">
-  <div id="overlayInner"></div>
-</div>
+<!-- MAIN overlay for breathing / meditation -->
+<div id="overlay" class="overlay" aria-hidden="true" style="z-index:40"></div>
 
-<!-- Relaxing music (sample public track; replace with your own if you want) -->
+<!-- Calm overlay -->
+<div id="calm" class="calm-overlay" aria-hidden="true"></div>
+
+<!-- relaxing music -->
 <audio id="relaxMusic" loop preload="none">
   <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
 </audio>
 
 <script>
-/* ----------------- CONFIG: paste your API key (keep quotes) ----------------- */
+/* =================== CONFIG: paste your OpenAI key here (KEEP QUOTES) =================== */
 const apiKey = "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";
-/* --------------------------------------------------------------------------- */
+/* ======================================================================================== */
 
-/* ---------- Utility: switch tabs ---------- */
+/* ---------- utilities & UI ---------- */
 function switchTab(tabId, btn){
   document.querySelectorAll('.card').forEach(c=>c.style.display='none');
   document.getElementById(tabId).style.display='block';
@@ -167,51 +120,26 @@ function switchTab(tabId, btn){
   if(btn) btn.classList.add('active');
 }
 
-/* ---------- Mood tracker setup ---------- */
-const moodCounts = { happy:0, okay:0, sad:0, angry:0, anxious:0, tired:0 };
+/* ---------- mood chart ---------- */
+const moodCounts = {happy:0,okay:0,sad:0,angry:0,anxious:0,tired:0};
 const ctx = document.getElementById('moodChart').getContext('2d');
 const moodChart = new Chart(ctx, {
   type:'bar',
-  data:{
-    labels:["🙂 Happy","😐 Okay","😔 Sad","😡 Angry","😟 Anxious","😴 Tired"],
-    datasets:[{label:'Count', data:[0,0,0,0,0,0], backgroundColor:['#FFD54F','#81D4FA','#F48FB1','#FF8A65','#CE93D8','#BCAAA4']}]
-  },
-  options:{responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}}
+  data:{ labels:["🙂 Happy","😐 Okay","😔 Sad","😡 Angry","😟 Anxious","😴 Tired"],
+         datasets:[{label:'Count',data:[0,0,0,0,0,0], backgroundColor:['#FFD54F','#81D4FA','#F48FB1','#FF8A65','#CE93D8','#BCAAA4']}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}}
 });
 function updateChart(){ moodChart.data.datasets[0].data = [moodCounts.happy,moodCounts.okay,moodCounts.sad,moodCounts.angry,moodCounts.anxious,moodCounts.tired]; moodChart.update(); }
 
-/* mood button voices & selection */
-let selectedMood=null;
-document.querySelectorAll('.mood-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=> {
-    document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('glow'));
-    btn.classList.add('glow');
-    selectedMood = btn.getAttribute('data-mood');
-  });
-});
-
-/* log mood button behavior */
-function logSelectedMood(){
-  if(!selectedMood){ alert('Pick a mood first'); return; }
-  moodCounts[selectedMood] = (moodCounts[selectedMood]||0) + 1;
-  updateChart();
-  selectedMood = null;
-  document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('glow'));
-  // small ephemeral message
-  const msg = document.createElement('div');
-  msg.textContent = 'Saved ✓';
-  msg.style.position='fixed'; msg.style.left='50%'; msg.style.top='12%'; msg.style.transform='translateX(-50%)';
-  msg.style.background='white'; msg.style.padding='8px 12px'; msg.style.borderRadius='999px'; msg.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)';
-  document.body.appendChild(msg);
-  setTimeout(()=>msg.remove(),1600);
-}
+/* quick mood log when clicking button */
 document.getElementById('moodButtons').addEventListener('click', (e)=>{
-  // if user clicks mood area, do nothing here — they choose and then log via chart or UI; but for convenience call logSelectedMood directly:
-  if(e.target.classList.contains('mood-btn')){
-    // quick log on click
-    selectedMood = e.target.getAttribute('data-mood');
-    logSelectedMood();
-  }
+  if(!e.target.classList.contains('mood-btn')) return;
+  const m = e.target.getAttribute('data-mood');
+  moodCounts[m] = (moodCounts[m]||0)+1;
+  updateChart();
+  // show tiny saved badge
+  const badge = document.createElement('div'); badge.textContent = 'Saved ✓'; badge.style.position='fixed'; badge.style.left='50%'; badge.style.top='12%'; badge.style.transform='translateX(-50%)'; badge.style.padding='8px 12px'; badge.style.borderRadius='999px'; badge.style.background='white'; badge.style.boxShadow='0 8px 24px rgba(0,0,0,0.12)'; document.body.appendChild(badge);
+  setTimeout(()=>badge.remove(),1500);
 });
 
 /* ---------- Affirmations ---------- */
@@ -219,232 +147,207 @@ const affirmations = {
   happy:["Keep spreading light—your joy helps others.","Savor this happy moment."],
   okay:["It’s okay to be okay today.","Small steps can change the day."],
   sad:["It’s okay to feel sad—be gentle with yourself.","This feeling is temporary."],
-  anxious:["Breathe slowly — you are safe right now.","One step at a time."],
+  anxious:["Breathe slowly—you are safe right now.","One step at a time."],
   angry:["Take a deep breath; release the tension.","You can choose calm."],
-  tired:["Rest is a form of strength.","Allow yourself to recharge."]
+  tired:["Rest is productive—allow yourself to recharge.","Even a short nap helps."]
 };
 let lastMood = 'okay';
-function newAffirm(){
+function newAff(){
   const arr = affirmations[lastMood] || affirmations.okay;
   document.getElementById('affirmation').innerText = arr[Math.floor(Math.random()*arr.length)];
 }
 document.getElementById('newAff').addEventListener('click', newAff);
 
-/* ---------- Interactive activities ---------- */
-
+/* ---------- overlays & activities ---------- */
 const overlay = document.getElementById('overlay');
-const overlayInner = document.getElementById('overlayInner');
+const calm = document.getElementById('calm');
 const scene = document.getElementById('scene');
 const relaxMusic = document.getElementById('relaxMusic');
 
 function showOverlay(html){
-  overlay.classList.remove('hidden'); overlay.style.pointerEvents='auto'; overlayInner.innerHTML = html;
-  overlay.setAttribute('aria-hidden','false');
+  overlay.innerHTML = html; overlay.classList.add('active'); overlay.style.pointerEvents='auto'; overlay.setAttribute('aria-hidden','false');
 }
-function hideOverlay(){
-  overlay.classList.add('hidden'); overlayInner.innerHTML = ''; overlay.setAttribute('aria-hidden','true');
+function hideOverlay(){ overlay.innerHTML=''; overlay.classList.remove('active'); overlay.style.pointerEvents='none'; overlay.setAttribute('aria-hidden','true'); }
+
+function showCalmMode(show=true){
+  if(show){ calm.classList.add('show'); calm.innerHTML = '<div class="med-box"><div style="font-weight:700;color:#1B877A">Calm Mode</div><div style="margin-top:8px;color:#556">Close your eyes and breathe. Tap "Restore" to go back.</div><div style="margin-top:10px"><button onclick="restoreFromCalm()" style="padding:8px 10px;border-radius:8px;border:0;background:#1B877A;color:white">Restore</button></div></div>'; calm.classList.add('show'); }
+  else { calm.classList.remove('show'); calm.innerHTML=''; }
+}
+function restoreFromCalm(){ pauseAll(); hideOverlay(); showCalmMode(false); }
+
+function pauseAll(){
+  stopBreathing(); stopMeditation(); pauseMusic(); scene.classList.remove('show'); hideOverlay();
 }
 
-/* --- Breathing exercise: inhale/exhale cycles --- */
+/* --- breathing guided --- */
 let breathingTimer = null;
-function startBreathing(seconds=60, inhale=4, hold=2, exhale=6){
-  // build UI
-  const totalCycles = Math.floor(seconds / (inhale + hold + exhale));
-  let cycle = 0;
-  showOverlay(`<div class="breath-wrap"><div class="breath-circle" id="breathCircle"><div class="breath-text" id="breathText">Get ready...</div></div><div style="color:#fff;font-weight:700">Breathing exercise</div><button id="stopBreath" style="margin-top:8px;padding:8px 12px;border-radius:8px;border:0;background:#fff;color:var(--accent);cursor:pointer">Stop</button></div>`);
-  const circle = document.getElementById('breathCircle');
-  const bt = document.getElementById('breathText');
-  document.getElementById('stopBreath').onclick = ()=>{ stopBreathing(); };
-  let step = 0; // 0: inhale,1:hold,2:exhale
-  let phaseTime = inhale;
-  let t = inhale;
+function startBreathing(totalSeconds=40, inhale=4, hold=2, exhale=6){
+  stopBreathing();
+  const totalCycles = Math.max(1, Math.floor(totalSeconds / (inhale+hold+exhale)));
+  showOverlay(`<div class="breath-wrap"><div class="breath-circle" id="breathCircle"><div class="breath-text" id="breathText">Prepare...</div></div><div style="color:#fff;font-weight:700">Guided breathing</div><div style="margin-top:8px"><button id="stopBreath" style="padding:8px 12px;border-radius:8px;border:0;background:#fff;color:var(--accent);cursor:pointer">Stop</button></div></div>`);
+  const circle = document.getElementById('breathCircle'), bt = document.getElementById('breathText');
+  document.getElementById('stopBreath').onclick = ()=> stopBreathing();
+
+  let cycle = 0, step=0, t = inhale;
   breathingTimer = setInterval(()=>{
-    if(step===0){ bt.innerText = 'Inhale'; circle.style.transform = 'scale(1.12)'; }
-    else if(step===1){ bt.innerText = 'Hold'; circle.style.transform = 'scale(1.05)'; }
-    else { bt.innerText = 'Exhale'; circle.style.transform = 'scale(0.86)'; }
+    if(step===0){ bt.innerText='Inhale'; circle.style.transform='scale(1.12)'; }
+    else if(step===1){ bt.innerText='Hold'; circle.style.transform='scale(1.04)'; }
+    else { bt.innerText='Exhale'; circle.style.transform='scale(0.86)'; }
     t--;
     if(t<=0){
-      step = (step+1) % 3;
-      if(step===0) { phaseTime = inhale; t=phaseTime; cycle++; }
-      if(step===1) { phaseTime = hold; t=phaseTime; }
-      if(step===2) { phaseTime = exhale; t=phaseTime; }
+      step = (step+1)%3;
+      if(step===0){ cycle++; t = inhale; }
+      else if(step===1){ t = hold; }
+      else { t = exhale; }
       if(cycle >= totalCycles){ stopBreathing(); }
     }
-  }, 1000);
-}
-
-function stopBreathing(){
-  clearInterval(breathingTimer); breathingTimer = null;
-  hideOverlay();
-}
-
-/* --- Play calming music --- */
-function playMusic(){
-  relaxMusic.play().catch(()=>{/* browsers may block until user interacts */});
-}
-function pauseMusic(){
-  relaxMusic.pause();
-}
-
-/* --- Show calming scene (background image) --- */
-function showScene(url, duration=8000){
-  scene.style.backgroundImage = `url('${url}')`;
-  scene.classList.add('show');
-  if(duration>0) setTimeout(()=>scene.classList.remove('show'), duration);
-}
-
-/* --- Guided countdown/meditation --- */
-let medTimer = null;
-function startMeditation(seconds=30){
-  let remaining = seconds;
-  showOverlay(`<div class="med-box"><div style="font-weight:700;color:var(--accent)">Guided pause</div><div class="med-count" id="medCount">${remaining}</div><div id="medMsg" style="color:var(--muted);margin-top:6px">Breathe slowly...</div><button id="stopMed" style="margin-top:12px;padding:8px 12px;border-radius:8px;border:0;background:var(--accent);color:white">Stop</button></div>`);
-  document.getElementById('stopMed').onclick = ()=>{ stopMeditation(); };
-  medTimer = setInterval(()=>{
-    remaining--;
-    const el = document.getElementById('medCount');
-    if(el) el.innerText = remaining;
-    if(remaining<=0){ stopMeditation(); }
   },1000);
 }
-function stopMeditation(){ clearInterval(medTimer); medTimer = null; hideOverlay(); }
+function stopBreathing(){ if(breathingTimer){ clearInterval(breathingTimer); breathingTimer = null; } hideOverlay(); }
 
-/* --- Stretch / walk reminder overlay --- */
-function showMoveReminder(type='stretch'){
-  showOverlay(`<div class="med-box"><div style="font-weight:700;color:var(--accent)">${type==='walk' ? 'Take a short walk' : 'Try a quick stretch'}</div><div style="margin-top:8px;color:var(--muted)">Stand up, move your shoulders, or walk 1 minute.</div><div style="margin-top:12px"><button id="okMove" style="padding:8px 10px;border:0;border-radius:8px;background:var(--accent);color:white">Done</button></div></div>`);
-  document.getElementById('okMove').onclick = ()=> hideOverlay();
+/* --- music --- */
+function playMusic(){ relaxMusic.play().catch(()=>{}); }
+function pauseMusic(){ relaxMusic.pause(); }
+
+/* --- scene --- */
+function showScene(url,duration=10000){ scene.style.backgroundImage = `url(${url})`; scene.classList.add('show'); if(duration>0) setTimeout(()=>scene.classList.remove('show'), duration); }
+
+/* --- meditation countdown --- */
+let medTimer = null;
+function startMeditation(seconds=30){
+  stopMeditation();
+  let remaining = seconds;
+  showOverlay(`<div class="med-box"><div style="font-weight:700;color:var(--accent)">Short Pause</div><div class="med-count" id="medCount">${remaining}</div><div id="medMsg" style="color:#556;margin-top:8px">Breathe slowly...</div><div style="margin-top:10px"><button id="stopMed" style="padding:8px 10px;border:0;border-radius:8px;background:var(--accent);color:white">Stop</button></div></div>`);
+  document.getElementById('stopMed').onclick = ()=> stopMeditation();
+  medTimer = setInterval(()=>{ remaining--; const el = document.getElementById('medCount'); if(el) el.innerText = remaining; if(remaining<=0) stopMeditation(); },1000);
+}
+function stopMeditation(){ if(medTimer){ clearInterval(medTimer); medTimer=null;} hideOverlay(); }
+
+/* ---------- AI integration ---------- */
+
+/* safety: simple math eval helper for local fallback only */
+function safeEvalMath(expr){
+  // allow digits and operators only
+  try {
+    const clean = expr.replace(/[^0-9+\-*/(). %^]/g,'');
+    // very simple replace for ^ to ** if present
+    const fixed = clean.replace(/\^/g,'**');
+    // eslint-disable-next-line no-new-func
+    const result = Function(`return (${fixed})`)();
+    return result;
+  } catch(e){ return null; }
 }
 
-/* ---------- AI Chat integration ---------- */
+/* local fallback responder (if API fails) */
+function localResponder(prompt){
+  const l = prompt.toLowerCase();
+  if(/tired|sleepy|exhausted/.test(l)) return "You sound tired — try to rest. Take 3 deep breaths. Would you like a guided breathing animation?";
+  if(/breathe|breath|anxious|panic|stress|stressed/.test(l)) return "Let's try a breathing exercise. Breathe in 4, hold 2, out 6. Shall I start a guided breathing animation?";
+  if(/music|song|play music/.test(l)) return "I can play a calming track for you now — shall I start it?";
+  if(/meditat|calm|focus|visualize/.test(l)) return "I can guide a short 30s meditation. Shall I begin?";
+  if(/stop|cancel|end/.test(l)) return "Stopping all activities now.";
+  if(/math|calculate|=|\+|\-|\*|\//.test(l)){
+    const ans = safeEvalMath(l);
+    if(ans!==null) return `Result: ${ans}`;
+    return "Try a simple math expression like 12*7 or (3+4)/2.";
+  }
+  const def = ["I’m here for you — tell me more.","Would you like a breathing exercise or some relaxing music?","I’m listening — what’s on your mind?"];
+  return def[Math.floor(Math.random()*def.length)];
+}
 
-/* Helper: append chat message */
-function appendChat(who, html, className){
+/* append chat message */
+function appendChat(who, text){
   const row = document.createElement('div'); row.className='chat-row';
-  const bubble = document.createElement('div'); bubble.className = className || (who==='you'?'you':'bot');
-  bubble.innerHTML = html;
+  const bubble = document.createElement('div'); bubble.className = who==='you' ? 'you' : 'bot';
+  bubble.innerHTML = text;
   row.appendChild(bubble);
   document.getElementById('chatBox').appendChild(row);
   document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
 }
 
-/* Detect interactive triggers in bot text */
+/* parse bot reply to trigger interactive activities */
 function handleBotReplyText(text){
   const lower = text.toLowerCase();
   // breathing triggers
   if(/breathe|deep breath|take a breath|breathing/.test(lower)){
-    // if the bot suggests length (e.g., "take 3 deep breaths"), parse number:
-    const numMatch = lower.match(/(\d+)\s*(breath|breaths)/);
-    const seconds = numMatch ? Math.min(120, parseInt(numMatch[1]) * 6) : 40; // approximate
-    startBreathing(seconds, 4, 2, 6);
+    startBreathing(40,4,2,6); // default 40s
     return;
   }
   // music triggers
   if(/music|listen to|play.*music|calm.*music|song/.test(lower)){
-    playMusic();
-    return;
+    playMusic(); return;
   }
   // scene / visualize triggers
-  if(/visualize|imagine|picture|focus on a|focus on the|visualise|visualize a/.test(lower)){
-    // show a calming beach scene
-    showScene('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&q=60', 14000);
-    return;
+  if(/visualize|imagine|picture|focus on a|focus on the/.test(lower)){
+    showScene('https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&q=60',14000); return;
   }
-  // meditate / guided / countdown
-  if(/meditat|guided|pause for|countdown|let's meditate|let us meditate|short meditation/.test(lower)){
-    startMeditation(30);
-    return;
+  // meditate / guided triggers
+  if(/meditat|guided|pause for|countdown|let's meditate|short meditation/.test(lower)){
+    startMeditation(30); return;
   }
   // stretch / walk triggers
   if(/stretch|walk|stand up|move around|take a walk/.test(lower)){
-    if(/walk/.test(lower)) showMoveReminder('walk'); else showMoveReminder('stretch');
-    return;
+    showOverlay(`<div class="med-box"><div style="font-weight:700;color:var(--accent)">Quick Move</div><div style="margin-top:8px;color:#556">Stand up and stretch or walk for 1 minute.</div><div style="margin-top:12px"><button onclick="hideOverlay()" style="padding:8px 10px;border:0;border-radius:8px;background:var(--accent);color:white">Done</button></div></div>`); return;
   }
-  // stop / cancel
-  if(/\b(stop|cancel|end)\b/.test(lower)){
-    // stop activities
-    stopBreathing(); stopMeditation(); pauseMusic(); scene.classList.remove('show'); hideOverlay();
-    return;
-  }
+  // stop word
+  if(/\b(stop|cancel|end|restore)\b/.test(lower)){ pauseAll(); return; }
 }
 
-/* GPT call - falls back to local rule-based reply if API fails */
-async function getAIReply(prompt){
-  // first attempt: call OpenAI
-  if(apiKey && apiKey.startsWith('sk-')){
-    try {
-      const resp = await fetch('https://api.openai.com/v1/chat/completions', {
-        method:'POST',
-        headers:{ 'Content-Type':'application/json', 'Authorization': `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: 'gpt-3.5-turbo',
-          messages:[
-            {role:'system', content: 'You are MindBot. Friendly, calm, and helpful. When giving mental-health suggestions include clear steps like "take deep breaths" or "play some calming music".'},
-            {role:'user', content: prompt}
-          ],
-          max_tokens: 300,
-          temperature: 0.8
-        })
-      });
-      const j = await resp.json();
-      const txt = j.choices?.[0]?.message?.content;
-      if(txt) return txt;
-    } catch(err){
-      console.warn('OpenAI call failed:', err);
-      // fall through to local fallback
-    }
+/* call OpenAI (returns string) */
+async function callOpenAI(prompt){
+  if(!apiKey || !apiKey.startsWith('sk-')) return null;
+  try{
+    const resp = await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},
+      body: JSON.stringify({
+        model:'gpt-3.5-turbo',
+        messages:[
+          {role:'system', content:'You are MindBot, a calm friendly AI wellness companion. When you suggest actions like "take deep breaths" or "play calming music", keep instructions clear and concise.'},
+          {role:'user', content: prompt}
+        ],
+        max_tokens:350,
+        temperature:0.8
+      })
+    });
+    const j = await resp.json();
+    const txt = j?.choices?.[0]?.message?.content;
+    if(txt) return txt;
+  }catch(err){
+    console.warn('OpenAI call failed',err);
   }
-  // Local fallback simple responder
-  const l = prompt.toLowerCase();
-  if(/tired|sleepy|exhausted/.test(l)) return "You sound tired — try to rest. Take 3 deep breaths. Would you like a short breathing exercise?";
-  if(/breathe|breath|anxious|panic|stress|stressed/.test(l)) return "Let's try a breathing exercise. Breathe in for 4, hold 2, out 6. Would you like me to start a guided breathing animation?";
-  if(/music|song|play music/.test(l)) return "Playing a calming track may help — shall I start some relaxing music?";
-  if(/meditat|calm|focus|visualize/.test(l)) return "Let's do a short guided pause — 30 seconds. Shall I begin?";
-  if(/math|calculate|sum|add|multiply|solve|=/.test(l)){
-    // try to evaluate a math expression safely
-    try {
-      // allow simple expressions only - sanitize
-      const safe = prompt.replace(/[^0-9+\-*/().%^ %]/g,'');
-      const result = Function(`return (${safe})`)();
-      if(result!==undefined) return `Result: ${result}`;
-    } catch(e){}
-    return "I can help with math — try sending a simple expression like `2+2*3`.";
-  }
-  // default
-  const defaults = [
-    "I hear you. Tell me more about how you're feeling.",
-    "You're not alone — would you like a breathing exercise or a calming suggestion?",
-    "Thanks for sharing. A short pause can help — want a 30s guided breath?"
-  ];
-  return defaults[Math.floor(Math.random()*defaults.length)];
+  return null;
 }
 
-/* Handle send */
+/* main send handler */
 document.getElementById('sendBtn').addEventListener('click', async ()=>{
   const input = document.getElementById('userInput');
-  const txt = input.value.trim();
-  if(!txt) return;
-  appendChat('you', escapeHtml(txt), 'you');
+  const text = input.value.trim();
+  if(!text) return;
+  appendChat('you', escapeHtml(text));
   input.value = '';
-  appendChat('bot', '<span class="typing">MindBot is thinking...</span>', 'bot');
-
-  const reply = await getAIReply(txt);
-  // replace typing
+  appendChat('bot', '<span class="typing">MindBot is thinking...</span>');
+  // try OpenAI
+  let reply = await callOpenAI(text);
+  if(!reply) reply = localResponder(text);
+  // replace last bot typing bubble with actual reply
   const chatBox = document.getElementById('chatBox');
-  // remove last typing from bot
-  const lastBot = Array.from(chatBox.querySelectorAll('.chat-row .bot')).pop();
-  if(lastBot) lastBot.innerHTML = reply;
-  else appendChat('bot', reply, 'bot');
-
-  // interactive triggers
-  handleBotReplyText(reply);
-
-  // update lastMood for affirmation choices
+  const botBubbles = Array.from(chatBox.querySelectorAll('.bot'));
+  if(botBubbles.length) botBubbles[botBubbles.length-1].innerHTML = escapeHtml(reply);
+  else appendChat('bot', escapeHtml(reply));
+  // set lastMood for affirmations
   detectAndSetLastMood(reply);
+  // look for interactive triggers (breath, music, med, scene, stop)
+  handleBotReplyText(reply);
 });
 
-/* Press enter to send */
+/* stop all button */
+document.getElementById('stopAll').addEventListener('click', ()=>{ pauseAll(); appendChat('bot','All activities stopped.'); });
+
+/* enter key */
 document.getElementById('userInput').addEventListener('keypress', (e)=>{ if(e.key==='Enter') document.getElementById('sendBtn').click(); });
 
-/* ----------------- detect mood from text to update affirmation ----------------- */
+/* mood-based affirmation setter */
 function detectAndSetLastMood(text){
   const l = text.toLowerCase();
   if(/tired|sleep|exhaust/.test(l)) lastMood='tired';
@@ -452,17 +355,15 @@ function detectAndSetLastMood(text){
   else if(/happy|joy|good|great/.test(l)) lastMood='happy';
   else if(/anxious|nervous|stress|panic/.test(l)) lastMood='anxious';
   else if(/angry|mad|furious/.test(l)) lastMood='angry';
-  else lastMood = lastMood || 'okay';
-  newAff(); // show a mood-appropriate affirmation
+  newAff();
 }
 
-/* ----------------- helper: escape HTML (small) ----------------- */
-function escapeHtml(s){ return s.replace(/[&<>"]/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+/* escape small */
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* init */
-updateChart();
+updateChart(); newAff();
 
 </script>
 </body>
 </html>
-
